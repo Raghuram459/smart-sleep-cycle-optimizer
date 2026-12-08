@@ -1,16 +1,22 @@
-# Python
+# Python bytecode and local environments
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 env/
 
-# Tools and editors
-.vscode/
-.idea/
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+# Test and tool output
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
 
 # Build output
@@ -18,5 +24,15 @@ build/
 dist/
 *.egg-info/
 
-# Personal data
+# Local sleep data and generated models
+data/*.db*
+models/*.joblib
+models/metrics.json
 sleep_history.csv
+*.log
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
