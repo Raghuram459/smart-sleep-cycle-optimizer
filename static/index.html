@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f6f2" />
+  <title>Smart Sleep — Personal Sleep Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Smart Sleep home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span class="brand-copy">
+          <strong>still<span>well</span></strong>
+          <small>PERSONAL SLEEP STUDIO</small>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div id="weather-pill" class="weather-pill"><span class="weather-dot"></span>Loading local weather</div>
+        <button id="profile-toggle-btn" class="profile-button" type="button" aria-label="Edit profile">
+          <span class="avatar" aria-hidden="true">S</span>
+          <span id="profile-summary">Loading profile...</span>
+          <span class="chevron" aria-hidden="true">⌄</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="profile-drawer" class="card profile-drawer hidden" aria-label="Profile settings">
+      <div class="card-heading">
+        <div>
+          <span class="eyebrow">YOUR BASELINE</span>
+          <h2>Profile settings</h2>
+        </div>
+        <button id="profile-close-btn" class="btn-quiet" type="button">Close</button>
+      </div>
+      <form id="profile-form" class="grid-form">
+        <label>Name<input type="text" id="prof-name" required /></label>
+        <label>Age<input type="number" id="prof-age" min="5" max="120" required /></label>
+        <label>City<input type="text" id="prof-city" required /></label>
+        <label>Usual time to fall asleep (mins)<input type="number" id="prof-latency" min="0" max="180" required /></label>
+        <div class="form-actions"><button type="submit" class="btn-primary">Save profile</button></div>
+      </form>
+    </section>
+
+    <main id="top">
+      <section class="welcome-row">
+        <div class="welcome-copy">
+          <span class="eyebrow"><span class="eyebrow-mark">✳</span> SLEEP, MADE PERSONAL</span>
+          <h1>A little more insight.<br /><span>A better night ahead.</span></h1>
+          <p>Log your nights, notice your patterns, and explore small changes with a machine learning model built for this project.</p>
+          <div class="welcome-actions">
+            <button class="btn-primary" type="button" data-go="planner">Plan tonight <span aria-hidden="true">↗</span></button>
+            <button class="btn-text" type="button" data-go="logs">Add a sleep log <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <aside class="welcome-art" aria-label="Sleep insight">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="art-moon" aria-hidden="true">☾</div>
+          <span class="star star-one" aria-hidden="true">✦</span>
+          <span class="star star-two" aria-hidden="true">✧</span>
+          <span class="art-caption">SMALL PATTERNS<br />CAN ADD UP</span>
+        </aside>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Sleep studio sections">
+        <button class="tab active" data-tab="planner" role="tab" aria-selected="true" type="button"><span>01</span> Tonight</button>
+        <button class="tab" data-tab="logs" role="tab" aria-selected="false" type="button"><span>02</span> Sleep log</button>
+        <button class="tab" data-tab="analytics" role="tab" aria-selected="false" type="button"><span>03</span> Patterns</button>
+        <button class="tab" data-tab="ml-lab" role="tab" aria-selected="false" type="button"><span>04</span> ML studio</button>
+      </nav>
+
+      <section id="tab-planner" class="tab-panel active" role="tabpanel">
+        <div class="section-intro">
+          <div><span class="eyebrow">TONIGHT</span><h2>Make a plan that fits your night</h2></div>
+          <p>Explore schedule options, then see how the model reads your plan.</p>
+        </div>
+
+        <div class="two-col planner-grid">
+          <section class="card planner-card">
+            <div class="card-heading">
+              <div><span class="eyebrow">SCHEDULE PLANNER</span><h2>Choose a sleep window</h2></div>
+              <div class="segmented" role="group" aria-label="Planner mode">
+                <button type="button" class="seg-btn active" data-mode="sleep_now">Sleep now</button>
+                <button type="button" class="seg-btn" data-mode="wake_up">Wake by</button>
+              </div>
+            </div>
+
+            <form id="planner-form" class="stack">
+              <div id="wake-input-group" class="hidden">
+                <label>Target wake-up time<input type="time" id="plan-wake-time" value="06:30" /></label>
+              </div>
+              <div class="grid-2">
+                <label>Screen before bed<input type="number" id="plan-screen" min="0" max="600" value="30" /><small>minutes</small></label>
+                <label>Stress level<input type="number" id="plan-stress" min="1" max="5" value="3" /><small>1 low · 5 high</small></label>
+              </div>
+              <div class="checkbox-row">
+                <label class="check-label"><input type="checkbox" id="plan-caffeine" /> Caffeine after 2 PM</label>
+                <label class="check-label"><input type="checkbox" id="plan-exercised" /> Exercised today</label>
+              </div>
+              <button type="submit" class="btn-primary btn-wide">Explore sleep windows <span aria-hidden="true">→</span></button>
+            </form>
+
+            <div id="weather-tip-box" class="callout hidden"></div>
+            <div id="recommendations-list" class="rec-list" aria-live="polite"></div>
+          </section>
+
+          <section class="card simulator-card">
+            <div class="card-heading">
+              <div><span class="eyebrow">SLEEP SIMULATOR</span><h2>Try a different scenario</h2></div>
+              <span class="live-indicator"><i></i> MODEL READY</span>
+            </div>
+
+            <div class="stack simulator-controls">
+              <label class="range-label">
+                <span>Sleep duration <strong id="sim-dur-val">7.5 hrs</strong></span>
+                <input type="range" id="sim-duration" min="4.0" max="10.0" step="0.5" value="7.5" />
+                <span class="range-ends"><small>4 hrs</small><small>10 hrs</small></span>
+              </label>
+              <div class="grid-2">
+                <label>Planned bedtime<input type="time" id="sim-bedtime" value="23:00" /></label>
+                <label>Time to fall asleep<input type="number" id="sim-latency" min="0" max="120" value="15" /><small>minutes</small></label>
+              </div>
+              <label class="range-label">
+                <span>Screen before bed <strong id="sim-screen-val">30 mins</strong></span>
+                <input type="range" id="sim-screen" min="0" max="180" step="10" value="30" />
+                <span class="range-ends"><small>0 min</small><small>180 min</small></span>
+              </label>
+              <label class="range-label">
+                <span>Stress input <strong id="sim-stress-val">3 / 5</strong></span>
+                <input type="range" id="sim-stress" min="1" max="5" step="1" value="3" />
+                <span class="range-ends"><small>Low</small><small>High</small></span>
+              </label>
+              <div class="checkbox-row">
+                <label class="check-label"><input type="checkbox" id="sim-caffeine" /> Late caffeine</label>
+                <label class="check-label"><input type="checkbox" id="sim-exercised" /> Exercised</label>
+              </div>
+            </div>
+
+            <div id="sim-result" class="sim-output" aria-live="polite">
+              <div class="sim-score-row">
+                <div><span class="mini-label">PREDICTED MORNING MOOD</span><div class="big-number"><span id="sim-mood">--</span> <small>/ 5</small></div></div>
+                <div class="sim-status"><span id="sim-tier" class="badge">--</span><small>Possible wake time <strong id="sim-wake">--</strong></small></div>
+              </div>
+              <div id="sim-probs" class="prob-bars"></div>
+              <ul id="sim-drivers" class="driver-list"></ul>
+            </div>
+          </section>
+        </div>
+
+        <section class="card coach-card">
+          <div class="coach-heading">
+            <div class="coach-icon" aria-hidden="true">↗</div>
+            <div class="coach-title">
+              <span class="eyebrow">NEW · COUNTERFACTUAL ML</span>
+              <h2>Which small change moves the estimate?</h2>
+              <p>The model changes one part of your plan at a time, then ranks the predicted differences.</p>
+            </div>
+            <button id="coach-btn" class="btn-primary" type="button">Compare changes <span aria-hidden="true">→</span></button>
+          </div>
+          <div id="coach-empty" class="coach-empty">Adjust the sleep simulator above, then compare a few “what if” scenarios.</div>
+          <div id="coach-results" class="coach-results hidden" aria-live="polite">
+            <div class="coach-baseline">
+              <span class="mini-label">CURRENT PLAN ESTIMATE</span>
+              <strong><span id="coach-baseline">--</span><small> / 5</small></strong>
+              <span id="coach-tier" class="badge">--</span>
+              <span id="coach-personalization" class="personalization-note"></span>
+            </div>
+            <div id="coach-scenarios" class="scenario-list"></div>
+            <p id="coach-method" class="method-note"></p>
+          </div>
+        </section>
+      </section>
+
+      <section id="tab-logs" class="tab-panel" role="tabpanel">
+        <div class="section-intro">
+          <div><span class="eyebrow">SLEEP JOURNAL</span><h2>Build a picture, one night at a time</h2></div>
+          <p>Your entries stay in the project’s local SQLite database.</p>
+        </div>
+        <div class="two-col logs-layout">
+          <section class="card">
+            <div class="card-heading"><div><span class="eyebrow">NEW ENTRY</span><h2>Log last night</h2></div><span class="storage-label">LOCAL DATABASE</span></div>
+            <form id="log-form" class="stack">
+              <div class="grid-2">
+                <label>Date<input type="date" id="log-date" required /></label>
+                <label>Morning mood<input type="number" id="log-mood" min="1" max="5" value="4" required /><small>1 low · 5 refreshed</small></label>
+              </div>
+              <div class="grid-2">
+                <label>Bedtime<input type="time" id="log-bedtime" value="23:15" required /></label>
+                <label>Wake time<input type="time" id="log-waketime" value="06:45" required /></label>
+              </div>
+              <div class="grid-3">
+                <label>Time to fall asleep<input type="number" id="log-latency" min="0" max="180" value="15" /></label>
+                <label>Screen time<input type="number" id="log-screen" min="0" max="600" value="30" /></label>
+                <label>Stress<input type="number" id="log-stress" min="1" max="5" value="3" /></label>
+              </div>
+              <div class="grid-2">
+                <label>Room temperature<input type="number" id="log-temp" step="0.5" placeholder="Optional °C" /></label>
+                <div class="checkbox-col">
+                  <label class="check-label"><input type="checkbox" id="log-caffeine" /> Caffeine after 2 PM</label>
+                  <label class="check-label"><input type="checkbox" id="log-exercised" /> Exercised today</label>
+                </div>
+              </div>
+              <label>Morning note <span class="label-hint">optional</span><input type="text" id="log-notes" maxlength="300" placeholder="How did you feel when you woke up?" /></label>
+              <button type="submit" class="btn-primary btn-wide">Save sleep log <span aria-hidden="true">→</span></button>
+            </form>
+          </section>
+
+          <section class="card history-card">
+            <div class="card-heading"><div><span class="eyebrow">YOUR JOURNAL</span><h2>Recent sleep sessions</h2></div><span id="logs-count-badge" class="count-badge">0 nights</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Schedule</th><th>Duration</th><th>Mood</th><th>Pattern tags</th><th></th></tr></thead>
+                <tbody id="logs-tbody"><tr><td colspan="6" class="muted center">No sleep logs yet. Your first entry starts the picture.</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="tab-analytics" class="tab-panel" role="tabpanel">
+        <div class="section-intro">
+          <div><span class="eyebrow">YOUR PATTERNS</span><h2>What your sleep history shows</h2></div>
+          <p>Personal summaries update as you add or remove sleep logs.</p>
+        </div>
+        <div class="kpi-grid">
+          <article class="kpi-card"><span class="kpi-icon">◷</span><span class="muted">Average duration</span><strong id="kpi-duration">0.0 h</strong><small id="kpi-target" class="muted">Target: -- h</small></article>
+          <article class="kpi-card"><span class="kpi-icon kpi-icon-peach">☺</span><span class="muted">Morning mood</span><strong id="kpi-mood">0.0 / 5</strong><small class="muted">Average of your logs</small></article>
+          <article class="kpi-card"><span class="kpi-icon kpi-icon-blue">↘</span><span class="muted">7-day sleep debt</span><strong id="kpi-debt">0.0 h</strong><small class="muted">Rolling sleep deficit</small></article>
+          <article class="kpi-card"><span class="kpi-icon kpi-icon-lilac">↻</span><span class="muted">Schedule regularity</span><strong id="kpi-consistency">-- / 100</strong><small id="kpi-anomalies" class="muted">0 unusual nights</small></article>
+        </div>
+        <section class="card insights-card">
+          <div class="card-heading"><div><span class="eyebrow">MODEL NOTES</span><h2>Patterns to explore</h2></div><span class="insight-spark" aria-hidden="true">✦</span></div>
+          <ul id="analytics-insights" class="driver-list"></ul>
+        </section>
+        <div class="two-col chart-grid">
+          <section class="card chart-card"><div class="card-heading"><div><span class="eyebrow">OVER TIME</span><h2>Duration, mood &amp; sleep debt</h2></div></div><div class="chart-box"><canvas id="trend-chart"></canvas></div></section>
+          <section class="card chart-card"><div class="card-heading"><div><span class="eyebrow">UNSUPERVISED LEARNING</span><h2>Sleep pattern groups</h2></div></div><div class="chart-box"><canvas id="cluster-chart"></canvas></div></section>
+        </div>
+      </section>
+
+      <section id="tab-ml-lab" class="tab-panel" role="tabpanel">
+        <div class="section-intro">
+          <div><span class="eyebrow">UNDER THE HOOD</span><h2>How the model is learning</h2></div>
+          <p>Model choice, evaluation metrics, training data and feature signals.</p>
+        </div>
+        <section class="card lab-banner">
+          <div class="lab-status-mark" aria-hidden="true">ML</div>
+          <div class="lab-banner-copy"><span class="eyebrow">TRAINING STATUS</span><h2>Personalization &amp; model status</h2><p id="ml-mode-text" class="muted">Loading model status...</p></div>
+          <button id="retrain-btn" class="btn-secondary" type="button">Retrain on latest data <span aria-hidden="true">↻</span></button>
+        </section>
+        <div class="two-col">
+          <section class="card"><div class="card-heading"><div><span class="eyebrow">MODEL EVALUATION</span><h2>5-fold validation benchmarks</h2></div></div><div id="ml-benchmarks"></div></section>
+          <section class="card"><div class="card-heading"><div><span class="eyebrow">MODEL INTERPRETATION</span><h2>Most-used feature signals</h2></div></div><div id="feature-importance-bars" class="importance-list"></div><p class="method-note">Feature importance shows how often a signal helps split model predictions. It does not show that the signal causes a particular outcome.</p></section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer"><span>stillwell · Student sleep project</span><span>Estimates for exploration only · Not medical advice</span></footer>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>
