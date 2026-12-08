@@ -81,9 +81,3 @@ python -m pytest -q
 python -m src.ml.trainer --verify
 ```
 
-## Local files and GitHub
-
-Sleep logs and profile settings are stored in `data/sleep_tracker.db`. Trained model bundles and their metrics are written under `models/`. These files are local app data and are ignored by Git; the app creates a new database and trains a cold-start model when needed. Keep the database on your computer if you want to retain your sleep history between runs.
-
-For an interview demo, show how a sleep log flows into the history and analytics, then compare a plan in the Habit Coach. In the ML studio, explain the synthetic cold-start data, cross-validation, model choices, and the limits of the estimates.
-
