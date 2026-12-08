@@ -1,88 +1,89 @@
 # Smart Sleep Cycle Optimizer
+# stillwell
 
-A command-line Python tool that helps you plan your sleep around **90-minute sleep cycles**, log your nights, and see how your sleep affects your mood.
+**Smart Sleep Cycle Optimizer** is a student-built AIML project for recording sleep, exploring patterns, and trying simple sleep-plan scenarios. It uses FastAPI, SQLite, scikit-learn, and a small HTML/CSS/JavaScript dashboard.
 
-## Features
+The app is a learning prototype. Its mood estimates are not medical advice, and comparisons from the model do not prove that a habit causes a particular outcome.
 
-- **Sleep now:** shows the best wake-up times if you go to bed right now
-- **Plan bedtime:** enter a target wake-up time and get the best times to fall asleep
-- **Age-aware recommendations:** sleep durations adjust for different age groups
-- **Weather tip:** fetches the current temperature (via wttr.in) and gives a sleep comfort tip
-- **Sleep logging:** saves sleep time, wake time, duration and morning mood to a CSV file
-- **Pattern analysis:** average sleep, average mood, personalised habit advice, and a sleep vs mood graph
+## What the app does
 
-## How it works
+- Stores a profile and nightly sleep logs in a local SQLite database.
+- Ranks candidate sleep windows and estimates a planned night's morning mood and recovery tier.
+- Compares one-at-a-time changes in the **Habit Coach**, such as less screen time or more sleep, against the current plan.
+- Summarizes logged sleep duration, mood, recent sleep debt, and bedtime regularity.
+- Groups logged nights with KMeans and flags unusual nights with Isolation Forest.
+- Shows model evaluation metrics and feature importance in the ML studio.
 
-A full sleep cycle lasts about 90 minutes, and waking at the end of a cycle is generally easier than waking in the middle of one. The tool assumes about 15 minutes to fall asleep, then counts back or forward in whole cycles (for example, 7.5 hours is 5 cycles).
+## How the ML pipeline works
 
-## Tech stack
+- On a fresh install, the trainer generates 400 reproducible synthetic nights so the app has a starting dataset.
+- It compares Ridge regression with a Random Forest regressor using five-fold cross-validation, then uses the lower-MAE model to estimate mood.
+- A Random Forest classifier estimates a recovery tier. KMeans and Isolation Forest provide pattern groups and unusual-night flags.
+- When models are retrained, recorded nights are included. Personal nights receive 2x weight before there are 14 logs and 5x weight from 14 logs onward.
+- The Habit Coach changes one modeled input at a time and sorts the resulting mood estimates. Treat these as model comparisons, not causal effects.
+- Journal sentiment uses a small word list; it is rule-based text scoring, not a trained language model.
 
-Python, Pandas, Matplotlib, Requests
+## Project layout
 
-## Getting started
-
-### Prerequisites
-
-- Python 3.8 or newer
-- Git
-
-### Installation
-
-```bash
-git clone https://github.com/Raghuram459/smart-sleep-cycle-optimizer.git
-cd smart-sleep-cycle-optimizer
-pip install -r requirements.txt
+```text
+app.py                  FastAPI app and static dashboard route
+start_app.bat           Windows launcher
+src/
+  api/                  Request models and API routes
+  ml/                   Synthetic data, training, and predictions
+  database.py           SQLite profile and sleep-log storage
+  features.py           Sleep feature engineering
+  models.py             Domain models and age-based targets
+  weather.py            Optional weather context
+static/
+  index.html            Dashboard layout
+  styles.css            Dashboard styles
+  app.js                Dashboard interactions and API calls
+tests/                  API, database, feature, and ML checks
+requirements.txt        Runtime dependencies
+requirements-dev.txt    Test dependencies
 ```
 
-### Run
+## Run on Windows
 
-```bash
-python smart_sleep_optimizer.py
+Use Python 3.10 or newer. From PowerShell in the project folder:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-## Usage
+Then double-click `start_app.bat`, or run:
 
-You will be asked for your name and age, then shown a menu:
-
-```
-1. Sleep now (show wake-up times)
-2. Plan bedtime (based on wake-up time)
-3. Log a sleep session
-4. Analyze my sleep patterns
-5. Exit
+```powershell
+.\start_app.bat
 ```
 
-Example (option 1, age 19, at 10:30 PM):
+The launcher starts the local server and opens the dashboard at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Keep the server window open while using the app; press `Ctrl+C` there to stop it.
 
+Do not open `static/index.html` directly. FastAPI serves the dashboard's CSS, JavaScript, and `/api/*` endpoints.
+
+The interactive API reference is at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+## Run checks
+
+Install the development dependencies once:
+
+```powershell
+python -m pip install -r requirements-dev.txt
 ```
-Current time: 10:30 PM
-If you go to bed now, ideal wake-up times are:
 
- - 06:15 AM (7.5 hrs sleep)
- - 04:45 AM (6.0 hrs sleep)
- - 03:15 AM (4.5 hrs sleep)
+Run the test suite and the standalone ML training report:
+
+```powershell
+python -m pytest -q
+python -m src.ml.trainer --verify
 ```
 
-Times are entered in `HH:MM AM/PM` format, for example `10:30 PM`.
+## Local files and GitHub
 
-Logged sessions are saved to `sleep_history.csv` in the project folder, which is created automatically on your first log.
+Sleep logs and profile settings are stored in `data/sleep_tracker.db`. Trained model bundles and their metrics are written under `models/`. These files are local app data and are ignored by Git; the app creates a new database and trains a cold-start model when needed. Keep the database on your computer if you want to retain your sleep history between runs.
 
-## Roadmap
+For an interview demo, show how a sleep log flows into the history and analytics, then compare a plan in the Habit Coach. In the ML studio, explain the synthetic cold-start data, cross-validation, model choices, and the limits of the estimates.
 
-Planned improvements:
-
-- [ ] Refactor into a modular, installable Python package
-- [ ] Unit tests and GitHub Actions CI
-- [ ] Input validation and dated records
-- [ ] SQLite storage
-- [ ] Sleep debt and bedtime consistency score
-- [ ] Personalised recommendations using ML
-- [ ] Streamlit web dashboard
-
-## Disclaimer
-
-This is a personal wellness project, not a medical tool. Sleep needs vary between people. If you have persistent sleep problems, please talk to a doctor.
-
-## License
-
-Released under the [MIT License](LICENSE).
